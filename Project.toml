@@ -1,7 +1,11 @@
 name = "TrustRegionStatic"
 uuid = "37458ba5-906f-4c93-8c4f-be1ee440074b"
 authors = ["NoFixedPoint <luowenlan@gmail.com> and contributors"]
-version = "1.0.0-DEV"
+version = "1.0.0"
+
+[deps]
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+StaticArrays = "90137ffa-7385-5640-81b9-e52037218182"
 
 [compat]
 julia = "1.10.10"
