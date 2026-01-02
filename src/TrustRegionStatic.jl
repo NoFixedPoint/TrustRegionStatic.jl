@@ -59,8 +59,8 @@ function trustregion(
     params,
     F,
     Fjac,
-    l::SVector{N,T} = SVector{N,T}(fill(-Inf, N)),
-    u::SVector{N,T} = SVector{N,T}(fill(Inf, N));
+    l::SVector{N,T} = SVector{N,T}(ntuple(_ -> T(-Inf), Val(N))),
+    u::SVector{N,T} = SVector{N,T}(ntuple(_ -> T(Inf), Val(N)));
     atol=1e-10,
     rtol=0.0,
     maxit=200,
