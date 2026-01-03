@@ -5,9 +5,6 @@ using LinearAlgebra
 
 include("lu.jl")
 
-const EPS = eps()
-const FLOAT_MAX = floatmax()
-
 @enum TrustRegionErr begin
     ok
     max_iterations_reached
@@ -19,27 +16,27 @@ const FLOAT_MAX = floatmax()
     init_not_feasible
 end
 
-struct Info
+struct Info{T}
     ierr::TrustRegionErr
-    fnrm::Float64
+    fnrm::T
     itc::Int64
     nvf::Int64
     nvjac::Int64
 end
 
-struct SolutionStruct{T}
-    info::Info
+struct SolutionStruct{T,S}
+    info::Info{S}
     x::T
 end
 
 @inline function dmatrici(x::SVector{N,T}, grad, l, u) where {N,T}
-    upper_active = (grad .< 0) .& (u .!= Inf)
-    lower_active = (grad .>= 0) .& (l .!= -Inf)
+    upper_active = (grad .< zero(T)) .& (u .!= T(Inf))
+    lower_active = (grad .>= zero(T)) .& (l .!= T(-Inf))
     active = upper_active .| lower_active
     
     diff = ifelse.(upper_active, u .- x, ifelse.(lower_active, x .- l, one(T)))
     
-    if any(active .& (diff .< (1.0 / FLOAT_MAX)))
+    if any(active .& (diff .< inv(floatmax(T))))
         return overflow_generated_when_computing_scaling_matrix, 
                ones(typeof(x)), ones(typeof(x)), ones(typeof(x))
     end
@@ -72,7 +69,7 @@ function trustregion(
 
     # Feasibility check
     if any((x0 .< l) .| (x0 .> u))
-        return SolutionStruct{SVector{N,T}}(Info(init_not_feasible, Inf, 0, 0, 0), x0)
+        return SolutionStruct(Info{T}(init_not_feasible, T(Inf), 0, 0, 0), x0)
     end
 
     x = x0
@@ -82,22 +79,22 @@ function trustregion(
     fnrm2 = fnrm^2
 
     # Parameter settings
-    epsilon = 100 * EPS
-    Deltamin = sqrt(EPS)
+    epsilon = T(100) * eps(T)
+    Deltamin = sqrt(eps(T))
     stoptol = atol + rtol * fnrm
 
     # Internal parameters
-    t = 0.25
-    w = 0.75
-    delta1 = 0.25
-    delta2 = 2
-    thetal = 0.99995
-    sigma = 0.99995
+    t = T(0.25)
+    w = T(0.75)
+    delta1 = T(0.25)
+    delta2 = T(2)
+    thetal = T(0.99995)
+    sigma = T(0.99995)
 
     # Initial
-    Delta = 1.0
+    Delta = one(T)
     Deltas = Delta
-    alpha1 = Inf
+    alpha1 = T(Inf)
     local fnrmxpp
 
     while (fnrm > stoptol && itc < maxit && nvf < maxnf)
@@ -139,9 +136,9 @@ function trustregion(
 
         # initial trust region radius
         if itc == 1
-            if Delta == -1.0
-                Delta = 1.0
-            elseif Delta == -2.0
+            if Delta == -one(T)
+                Delta = one(T)
+            elseif Delta == -T(2)
                 Delta = nGmgrad
             end
         end
@@ -159,7 +156,7 @@ function trustregion(
         end
 
         # trust region loop
-        rhof = 0.0
+        rhof = zero(T)
         nridu = -1
         local p, xpp, fxpp
 
@@ -174,50 +171,50 @@ function trustregion(
             # truncated cauchy point
             pciv = pcv
             npcv = norm(pcv)
-            alp = ifelse.(pcv .!= 0.0,
+            alp = ifelse.(pcv .!= zero(T),
                 max.((l .- x) ./ pcv, (u .- x) ./ pcv),
-                Inf)
+                T(Inf))
             alpha1 = minimum(alp)
-            if alpha1 <= 1
-                pciv = max(thetal, 1 - npcv) * alpha1 * pcv
+            if alpha1 <= one(T)
+                pciv = max(thetal, one(T) - npcv) * alpha1 * pcv
             end
 
             # path computation
             aa = fx .+ jac * pciv
             seg = sn .- pciv
             bb = jac * seg
-            if norm(bb) != 0
+            if norm(bb) != zero(T)
                 gammamin = -dot(aa, bb) / norm(bb)^2
                 a = norm(G .* seg)^2
                 b = dot(G .* pciv, G .* seg)
                 c = norm(G .* pciv)^2 - Delta^2
                 l1 = (-b + sign(-b) * sqrt(b^2 - a * c)) / a
                 l2 = c / (l1 * a)
-                if gammamin > 0
+                if gammamin > zero(T)
                     gammaend = max(l1, l2)
                     gamma = min(gammamin, gammaend)
-                    if gamma > 1
-                        alp = ifelse.(seg .!= 0.0,
+                    if gamma > one(T)
+                        alp = ifelse.(seg .!= zero(T),
                             max.((l .- (x .+ pciv)) ./ seg, (u .- (x .+ pciv)) ./ seg),
-                            Inf)
+                            T(Inf))
                         alpha1 = minimum(alp)
                         gamma = min(thetal * alpha1, gamma)
                     end
                 else
                     gammaend = min(l1, l2)
                     gamma = max(gammamin, gammaend)
-                    if gamma < 0
-                        alp = ifelse.(seg .!= 0.0,
+                    if gamma < zero(T)
+                        alp = ifelse.(seg .!= zero(T),
                             max.((l .- (x .+ pciv)) ./ (-seg), (u .- (x .+ pciv)) ./ (-seg)),
-                            Inf)
+                            T(Inf))
                         alpha1 = minimum(alp)
                         gamma = max(-thetal * alpha1, gamma)
                     end
                 end
             else
-                gamma = 0.0
+                gamma = zero(T)
             end
-            p = (1 - gamma) .* pciv .+ gamma .* sn
+            p = (one(T) - gamma) .* pciv .+ gamma .* sn
 
             # trial point evaluation
             xpp = x .+ p
@@ -226,7 +223,7 @@ function trustregion(
             fnrmxpp = norm(fxpp)
             rhof = (fnrm - fnrmxpp) / (fnrm - norm(fx + jac * p))
             Deltas = Delta
-            Delta = min(delta1 * Delta, 0.5 * norm(G .* p))
+            Delta = min(delta1 * Delta, T(0.5) * norm(G .* p))
         end
 
         if ((Delta <= Deltamin) && (rhof < t))
@@ -238,7 +235,7 @@ function trustregion(
 
         # updating step
         x = xpp
-        del = 100 * EPS
+        del = T(100) * eps(T)
 
         # boundary adjustment
         x_low = x .< (l .+ del)
@@ -273,7 +270,7 @@ function trustregion(
         ierr = max_fevals_reached
     end
     
-    return SolutionStruct{SVector{N,T}}(Info(ierr, fnrm, itc, nvf, nvjac), x)
+    return SolutionStruct(Info{T}(ierr, fnrm, itc, nvf, nvjac), x)
 end
 
 end

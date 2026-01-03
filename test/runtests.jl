@@ -101,7 +101,7 @@ const TEST_DIMS = (2, 5, 10, 15, 20)
             expected = quad_solution(Val(N))
             l, u = quad_bounds(Val(N))
 
-            sol = TrustRegionStatic.trustregion(x0, prob, quad_residual, quad_jacobian, l, u)
+            sol = TrustRegionStatic.trustregion(quad_residual, quad_jacobian, x0, prob, l, u)
 
             @test sol.info.ierr == TrustRegionStatic.ok
             @test sol.info.fnrm < 1e-9
