@@ -32,9 +32,7 @@ struct SolutionStruct{T}
     x::T
 end
 
-@inline function dmatrici(x, grad, l, u)
-    T = eltype(x)
-    
+@inline function dmatrici(x::SVector{N,T}, grad, l, u) where {N,T}
     upper_active = (grad .< 0) .& (u .!= Inf)
     lower_active = (grad .>= 0) .& (l .!= -Inf)
     active = upper_active .| lower_active
@@ -55,10 +53,10 @@ end
 end
 
 function trustregion(
-    x0::SVector{N,T},
-    params,
     F,
     Fjac,
+    x0::SVector{N,T},
+    params,
     l::SVector{N,T} = SVector{N,T}(ntuple(_ -> T(-Inf), Val(N))),
     u::SVector{N,T} = SVector{N,T}(ntuple(_ -> T(Inf), Val(N)));
     atol=1e-10,

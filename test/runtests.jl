@@ -86,7 +86,7 @@ const TEST_DIMS = (2, 5, 10, 15, 20)
             x0 = SVector{N,Float64}(ntuple(_ -> 0.5, Val(N)))
             expected = exp_solution(Val(N))
 
-            sol = TrustRegionStatic.trustregion(x0, prob, exp_residual, exp_jacobian)
+            sol = TrustRegionStatic.trustregion(exp_residual, exp_jacobian, x0, prob)
 
             @test sol.info.ierr == TrustRegionStatic.ok
             @test sol.info.fnrm < 1e-9
@@ -121,10 +121,10 @@ const TEST_DIMS = (2, 5, 10, 15, 20)
             x0 = SVector{N,Float64}(ntuple(_ -> 0.5, Val(N)))
 
             # Warmup
-            TrustRegionStatic.trustregion(x0, prob, exp_residual, exp_jacobian)
+            TrustRegionStatic.trustregion(exp_residual, exp_jacobian, x0, prob)
 
             # Check allocations
-            b = @be TrustRegionStatic.trustregion($x0, $prob, $exp_residual, $exp_jacobian)
+            b = @be TrustRegionStatic.trustregion($exp_residual, $exp_jacobian, $x0, $prob)
             allocs = minimum(b).allocs
             @test allocs == 0
         end
@@ -135,10 +135,10 @@ const TEST_DIMS = (2, 5, 10, 15, 20)
             l, u = quad_bounds(Val(N))
 
             # Warmup
-            TrustRegionStatic.trustregion(x0, prob, quad_residual, quad_jacobian, l, u)
+            TrustRegionStatic.trustregion(quad_residual, quad_jacobian, x0, prob, l, u)
 
             # Check allocations
-            b = @be TrustRegionStatic.trustregion($x0, $prob, $quad_residual, $quad_jacobian, $l, $u)
+            b = @be TrustRegionStatic.trustregion($quad_residual, $quad_jacobian, $x0, $prob, $l, $u)
             allocs = minimum(b).allocs
             @test allocs == 0
         end
