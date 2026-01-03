@@ -1,7 +1,7 @@
 # # TrustRegionStatic.jl
 # [![Build Status](https://github.com/NoFixedPoint/TrustRegionStatic.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/NoFixedPoint/TrustRegionStatic.jl/actions/workflows/CI.yml?query=branch%3Amaster)
 
-# TrustRegionStatic.jl implements a trust-region dogleg method for solving nonlinear systems of equations. It uses StaticArrays.jl and unrolled LU factorization for zero allocations and KernelAbstraction.jl support.
+# TrustRegionStatic.jl implements a trust-region dogleg method for solving nonlinear systems of equations. It uses StaticArrays.jl and unrolled LU factorization for zero allocations and KernelAbstractions.jl support.
 
 using StaticArrays
 using TrustRegionStatic

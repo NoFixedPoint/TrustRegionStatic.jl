@@ -5,7 +5,7 @@ EditURL = "docs/readme.jl"
 # TrustRegionStatic.jl
 [![Build Status](https://github.com/NoFixedPoint/TrustRegionStatic.jl/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/NoFixedPoint/TrustRegionStatic.jl/actions/workflows/CI.yml?query=branch%3Amaster)
 
-TrustRegionStatic.jl implements a trust-region dogleg method for solving nonlinear systems of equations. It uses StaticArrays.jl and unrolled LU factorization for zero allocations and KernelAbstraction.jl support.
+TrustRegionStatic.jl implements a trust-region dogleg method for solving nonlinear systems of equations. It uses StaticArrays.jl and unrolled LU factorization for zero allocations and KernelAbstractions.jl support.
 
 ````julia
 using StaticArrays
@@ -109,11 +109,11 @@ using Chairmarks
 ````
 
 ````
-Benchmark: 4129 samples with 3 evaluations
- min    7.367 μs
- median 7.433 μs
- mean   7.516 μs
- max    43.000 μs
+Benchmark: 3888 samples with 3 evaluations
+ min    7.800 μs
+ median 7.867 μs
+ mean   7.949 μs
+ max    24.633 μs
 ````
 
 Use Enzyme.jl for zero allocation automatic differentiation
@@ -146,11 +146,11 @@ TrustRegionStatic.Info{Float64}
 ````
 
 ````
-Benchmark: 3653 samples with 2 evaluations
- min    12.600 μs
- median 12.700 μs
- mean   12.802 μs
- max    33.900 μs
+Benchmark: 3477 samples with 2 evaluations
+ min    12.650 μs
+ median 13.350 μs
+ mean   13.452 μs
+ max    46.100 μs
 ````
 
 Bounded problems
