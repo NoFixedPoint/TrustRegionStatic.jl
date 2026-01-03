@@ -44,7 +44,7 @@ sol.x
 ````
 
 ````
-3-element SVector{3, Float64} with indices SOneTo(3):
+3-element StaticArraysCore.SVector{3, Float64} with indices SOneTo(3):
  0.4761624057278432
  0.8867794185631704
  1.132320109006457
@@ -55,7 +55,7 @@ dump(sol.info)
 ````
 
 ````
-TrustRegionStatic.Info
+TrustRegionStatic.Info{Float64}
   ierr: TrustRegionStatic.TrustRegionErr TrustRegionStatic.ok
   fnrm: Float64 5.438959822042073e-16
   itc: Int64 6
@@ -86,13 +86,13 @@ end
 
 N = 20
 x0 = @SVector zeros(N)
-p = @SVector [i for i in 1:N]
+p = @SVector Float64[i for i in 1:N]
 sol = TrustRegionStatic.trustregion(F, FJac, x0, p)
 dump(sol.info)
 ````
 
 ````
-TrustRegionStatic.Info
+TrustRegionStatic.Info{Float64}
   ierr: TrustRegionStatic.TrustRegionErr TrustRegionStatic.ok
   fnrm: Float64 4.266751958534854e-12
   itc: Int64 8
@@ -109,11 +109,11 @@ using Chairmarks
 ````
 
 ````
-Benchmark: 3019 samples with 4 evaluations
- min    7.425 μs
- median 7.850 μs
- mean   7.768 μs
- max    16.825 μs
+Benchmark: 4129 samples with 3 evaluations
+ min    7.367 μs
+ median 7.433 μs
+ mean   7.516 μs
+ max    43.000 μs
 ````
 
 Use Enzyme.jl for zero allocation automatic differentiation
@@ -132,7 +132,7 @@ dump(sol.info)
 ````
 
 ````
-TrustRegionStatic.Info
+TrustRegionStatic.Info{Float64}
   ierr: TrustRegionStatic.TrustRegionErr TrustRegionStatic.ok
   fnrm: Float64 4.266751958534854e-12
   itc: Int64 8
@@ -146,11 +146,11 @@ TrustRegionStatic.Info
 ````
 
 ````
-Benchmark: 3647 samples with 2 evaluations
- min    12.550 μs
- median 12.650 μs
- mean   12.755 μs
- max    32.850 μs
+Benchmark: 3653 samples with 2 evaluations
+ min    12.600 μs
+ median 12.700 μs
+ mean   12.802 μs
+ max    33.900 μs
 ````
 
 Bounded problems
@@ -163,7 +163,7 @@ dump(sol.info)
 ````
 
 ````
-TrustRegionStatic.Info
+TrustRegionStatic.Info{Float64}
   ierr: TrustRegionStatic.TrustRegionErr TrustRegionStatic.ok
   fnrm: Float64 6.661338147750939e-15
   itc: Int64 8
@@ -182,9 +182,9 @@ dump(sol.info)
 ````
 
 ````
-TrustRegionStatic.Info
+TrustRegionStatic.Info{Float32}
   ierr: TrustRegionStatic.TrustRegionErr TrustRegionStatic.ok
-  fnrm: Float64 4.265916286325684e-12
+  fnrm: Float32 4.268727f-12
   itc: Int64 8
   nvf: Int64 10
   nvjac: Int64 8
@@ -226,7 +226,7 @@ typeof(rslt_GPU)
 ````
 
 ````
-CuArray{SVector{3, Float64}, 1, CUDA.DeviceMemory}
+CUDA.CuArray{StaticArraysCore.SVector{3, Float64}, 1, CUDA.DeviceMemory}
 ````
 
 Other packages for solving system of equations in Julia

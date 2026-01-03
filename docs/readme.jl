@@ -59,7 +59,7 @@ end
 
 N = 20
 x0 = @SVector zeros(N)
-p = @SVector [i for i in 1:N]
+p = @SVector Float64[i for i in 1:N]
 sol = TrustRegionStatic.trustregion(F, FJac, x0, p)
 dump(sol.info)
 
